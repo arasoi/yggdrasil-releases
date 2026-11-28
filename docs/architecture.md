@@ -1125,7 +1125,10 @@ alone. Every action button posts in the background (`inplace.js`): when the serv
 to the same page the regions, plus any `data-region` part outside them an action can change, are
 swapped from a region-only re-read, so the page neither reloads nor loses its scroll, sockets or
 open groups; a redirect elsewhere or a page the server answers with is shown as the form's own
-navigation would have. Without JavaScript every form behaves as before.
+navigation would have. Without JavaScript every form behaves as before. A live re-read refreshes
+the `data-region` parts as well as the regions, since a server's lifecycle buttons and endpoints
+change with its state whether or not this page caused it; which events trigger a re-read is still
+decided by the scoped regions alone.
 
 Three things are deliberately left outside live regions: the console page (no state badge, and
 its own socket already covers it), the Nodes page's one-time enrollment callout (a live re-read
