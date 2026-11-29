@@ -790,6 +790,14 @@ member drops its generated values to inherit the cluster's. Starting a member st
 has asked to run first; stopping or killing the host asks first and stops its running members before
 it; after a reboot hosts are started before members.
 
+**A cluster's page shows the game servers its host runs for everyone, and the ports it holds for
+servers started on demand** (ADR-229). A seed lists, under `cluster.shared_servers`, the services
+players join (a Dune battlegroup's Arrakeen, Harko Village and Deep Desert); each is a card beside
+the members with its state, address and host, leading to that container's console on the host. A
+seed's `cluster.on_demand` reserves, on whoever runs the services, one run of consecutive ports per
+server the cluster may start on demand, under the role `on-demand`: allocated after the pod's own
+ports, best-effort, shown as one line rather than a row each. Nothing starts those servers yet.
+
 **The shared volume is deleted only if explicitly asked for**, as a separate checkbox on the
 delete, since it is a different loss from the row — for ARK it is every character ever
 transferred between those maps. It travels as its own `DeleteClusterVolume` command rather than
