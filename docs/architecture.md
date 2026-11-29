@@ -763,6 +763,33 @@ that genuinely diverges — ARK's `map`, chosen differently per member — is st
 into a cluster therefore opens its Settings page with nothing pinned to itself except what
 actually needed to be.
 
+**A cluster can run some of a seed's containers once, on its host** (ADR-228). A seed lists them
+under `cluster.services` (a Dune battlegroup's database, brokers and director); the cluster's
+host, the member with ordinal 0, runs them and every other member's pod leaves them out, with
+their ports, their add-on tabs and any `depends_on` edge naming one. Each member holds an
+ordinal, the lowest number free when it joined (`servers.cluster_ordinal`), which templates read
+as `.ClusterOrdinal`, so a seed derives a per-member identity rather than asking for one. The
+host leaves last: it can be neither removed nor deleted while other members remain, since the
+services' data lives in its volumes, and it is not reassigned. A server outside a cluster runs
+every container, so a standalone server of such a seed is unchanged.
+
+**A seed can put its cluster's members on one network** (`cluster.network: shared`, ADR-228).
+Each member's pod joins `ygg-cluster-<cluster id>` instead of its own `ygg-pod-<server id>`
+(ADR-019), with containers aliased by role as before, so a member reaches the services its host
+runs by the same names it would use inside one pod (`postgres`). The control plane sends only a
+flag (`PodSpec.cluster_network`, protocol 22) and the agent derives the name from the pod's
+cluster id; the network goes with the last member's Destroy, and the startup reap removes one
+nothing references. A node below protocol 22 would keep the pod private, so making a server a
+member of such a cluster there is refused, naming the agent update. Seeds without the field, ARK
+among them, keep private pod networks.
+
+**Such a cluster shares its members' secrets and orders their lifecycle** (ADR-228). A new cluster
+of a seed with services generates its secrets itself; its first member, the host, gives the cluster
+its own values (its generated ones win, since its services' data was made with them), and a later
+member drops its generated values to inherit the cluster's. Starting a member starts a host nobody
+has asked to run first; stopping or killing the host asks first and stops its running members before
+it; after a reboot hosts are started before members.
+
 **The shared volume is deleted only if explicitly asked for**, as a separate checkbox on the
 delete, since it is a different loss from the row — for ARK it is every character ever
 transferred between those maps. It travels as its own `DeleteClusterVolume` command rather than
@@ -1786,8 +1813,8 @@ Files page's zip-extract option (ADR-146), a container's image being sourced fro
 install step rather than a registry (ADR-155), a one-shot container (ADR-156), the install
 update check (ADR-171), and an agent-binary signature bound to its version and architecture plus
 a download step's sha256 pin (ADR-183), and since then the SteamCMD diagnostics (ADR-189), install
-clones (ADR-190), the RCON stop (ADR-211), the container tunnel (ADR-216) and the install a pod
-mounts on every state change (ADR-226), taking it to 21.
+clones (ADR-190), the RCON stop (ADR-211), the container tunnel (ADR-216), the install a pod
+mounts on every state change (ADR-226) and a cluster's shared network (ADR-228), taking it to 22.
 `op: load_image` itself, unlike every one of
 those, needed no bump at all — it reuses wire fields already generic since protocol 2.
 `internal/configfile` is the shared key-patching implementation behind both
