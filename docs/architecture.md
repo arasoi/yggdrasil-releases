@@ -213,7 +213,11 @@ moves each server onto it one at a time, under its rebuild lock: Stop, Destroy, 
 compare-and-swap repoint of `install_id`, Provision, and Start if it was meant to run — the same
 ordering a Rebuild uses, so a player loses a restart, not the download. An automatic update's
 swap waits while players are online (`SwapWaiter` re-checks every two minutes); an operator's
-applies at once. Cluster members on per-server installs switch together. Members, progress and
+applies at once. A member counts as switched only once its node reports the pod on the new build
+and settled where it should be (running, or stopped), not when its commands are queued
+(ADR-226, protocol 21's `ServerStateChanged.install_id`); a crash there, or 45 minutes without
+that report, fails it as switched but not started. Cluster members on per-server installs switch
+together. Members, progress and
 the swap job survive a control-plane restart and resume on the node's reconnect; desired state is
 never changed, so every crash point converges through the existing reconcilers. The legacy
 in-place update remains for one release, offered only when staging is refused for disk space.
@@ -1782,7 +1786,8 @@ Files page's zip-extract option (ADR-146), a container's image being sourced fro
 install step rather than a registry (ADR-155), a one-shot container (ADR-156), the install
 update check (ADR-171), and an agent-binary signature bound to its version and architecture plus
 a download step's sha256 pin (ADR-183), and since then the SteamCMD diagnostics (ADR-189), install
-clones (ADR-190), the RCON stop (ADR-211) and the container tunnel (ADR-216), taking it to 20.
+clones (ADR-190), the RCON stop (ADR-211), the container tunnel (ADR-216) and the install a pod
+mounts on every state change (ADR-226), taking it to 21.
 `op: load_image` itself, unlike every one of
 those, needed no bump at all — it reuses wire fields already generic since protocol 2.
 `internal/configfile` is the shared key-patching implementation behind both
@@ -2629,7 +2634,7 @@ channels are not on it.
 
 The page itself is a tab rail beside one panel per group with a single search box over every
 setting, reusing `static/varform.js` unchanged from the seed-variables form (ADR-085); Sign-in's
-ten settings additionally sub-divide into per-provider boxes (Shared, Microsoft, Apple, Discord)
+settings additionally sub-divide into per-provider boxes (Shared, Microsoft, Google, Apple, Discord)
 decided in the web layer from each key's own prefix (ADR-116). A setting an operator has actually
 set gets a small dot and a heavier label, so the page can be scanned for what is configured rather
 than read row by row. Release channels and a node's own settings (address, port range) are
@@ -2637,8 +2642,10 @@ surfaced on `/settings` with a link but stay owned by their own pages, since swi
 action rather than a stored value (ADR-056).
 
 The table is key/value; what a key *means* lives in `internal/control/settings` as a registry of
-typed `Definition`s. Twenty-six ship, each with a live consumer — the ten provider Sign-in
-settings (ADR-115, read fresh by `loadProviderSettings` on every login), the two session limits
+typed `Definition`s. Twenty-nine ship, each with a live consumer — the twelve provider Sign-in
+settings (ADR-115, ADR-227, read fresh by `loadProviderSettings` on every login),
+`auth.password_sign_in` (read by `passwordSignIn` wherever a password is offered or checked,
+ADR-227), the two session limits
 `auth.session_idle_hours` and `auth.session_max_days` (read by the authenticator on every
 request through the function `web.New` installs, ADR-181), and these: `log.level` (the
 process's own `slog.LevelVar`, so debug can be switched on and off without a restart),
@@ -2670,9 +2677,12 @@ none of them; anyone who can read the whole data directory still can (ADR-181).
 Scope is a homelab: a small set of trusted people, not untrusted tenants.
 
 - **Human auth** — a local admin account (argon2id, session cookies) plus optional federated
-  sign-in through Microsoft, Apple, or Discord (ADR-115). Federated login is strictly additive:
-  the local account always keeps working, so a misconfigured or unreachable identity provider
-  can never lock every operator out. A new account is never created just because someone can
+  sign-in through Microsoft, Google, Apple, or Discord (ADR-115, ADR-227). Federated login is
+  additive by default. Password sign-in can be turned off (`auth.password_sign_in`, ADR-227),
+  leaving only the providers on `/login` and `/reauth`. That is honoured only while a provider
+  is configured, can be saved only by an account with one linked, and `force_password_sign_in`
+  in `yggd.yaml` turns passwords back on for a provider that is configured but broken, so a
+  misconfigured provider still cannot lock every operator out for good. A new account is never created just because someone can
   authenticate to one of those providers — an admin must first create a one-time join code at
   `/users`, naming a role but not a person; whoever redeems that link, through whichever
   provider they choose, is who the account belongs to (ADR-115's amendment). An admin can also
