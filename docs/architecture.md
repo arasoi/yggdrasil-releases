@@ -605,6 +605,13 @@ leftovers, and the node's own image store, respectively.
 allocations. Console attach and stats are role-addressed because a pod has more than one
 container to look at.
 
+**A container whose start fails is recreated** (`retryStart`): the agent removes it, creates it
+afresh from the spec and tries once more, recreating it again if that fails too, so the container
+left behind has never had a start fail on it. A start that failed partway (a host port still held
+by a pod being torn down) left a container's networking half set up, and the daemon reused it on
+every later start: seen converting a Dune battlegroup, whose Sietch then could not resolve its
+database. A container holds nothing of its own that matters, since a pod's state is in its mounts.
+
 **Graceful stop is game-specific.** Most game servers want a console command (`stop`,
 `quit`, `exit`) rather than a signal, and losing that distinction corrupts world saves.
 `StopSpec` carries `{ConsoleCommand, Timeout, ThenSignal}`: write the command to the primary
