@@ -790,6 +790,15 @@ member drops its generated values to inherit the cluster's. Starting a member st
 has asked to run first; stopping or killing the host asks first and stops its running members before
 it; after a reboot hosts are started before members.
 
+**A cluster's services can run on a server of their own** (ADR-230). A seed naming one of its
+services as `cluster.services_primary` gives its cluster a services server: a member flagged
+`servers.cluster_services`, with no ordinal, whose pod runs the services and nothing else, that
+container its primary (named `primary` on the wire, so nothing may reach it by name). Every other
+member, the first included, runs only the game, so restarting or rebuilding one touches nothing
+else. `partOf` decides what a server runs (everything, the game only, the services only), and
+every rule above that names the host applies to whichever member runs the services. Creating a
+cluster of such a seed creates its services server, `<cluster> services`, on the cluster's node.
+
 **A cluster's page shows the game servers its host runs for everyone, and the ports it holds for
 servers started on demand** (ADR-229). A seed lists, under `cluster.shared_servers`, the services
 players join (a Dune battlegroup's Arrakeen, Harko Village and Deep Desert); each is a card beside
