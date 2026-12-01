@@ -1532,8 +1532,8 @@ leaning on native elements where they are good enough.
 live region are fetched and the page's `<main>`, title and rail state swapped in, with history,
 so the rail, the live-events socket and the scroll of everything outside `<main>` survive a
 click; components are torn down and started around the swap and `ygg:page` tells the shared
-scripts. A page whose scripts differ from the current one's (the console's terminal, an editor,
-a newer build) loads normally, as does any failure, so nothing depends on it. Pages join by
+scripts. A page whose scripts differ from the current one's (an editor, a newer build) loads
+normally, as does any failure, so nothing depends on it. Pages join by
 moving their scripts onto the component lifecycle and marking them `data-nav-safe`, as the
 server page's stats and graphs panels have.
 
@@ -1554,8 +1554,9 @@ one alert shape and a type/spacing token scale replace the per-page variants tha
 apart, and a server sub-page's breadcrumb and tab strip render from one `serverChromeView` built
 in Go, labels translated. No template or script writes an inline style any more — a seed's accent
 is a generated `.game-h<deg>` class and its artwork an `<img>` — so the CSP's `style-src` refuses
-inline styles everywhere except the four pages that load a vendored editor, which Monaco and
-xterm.js need. The hand-written scripts share `static/ygg.js` for their websocket backoff,
+inline styles everywhere except the three pages that load Monaco, which it needs; a rendered
+page's one other allowance is a per-response style nonce, which the console puts on the two
+`<style>` elements xterm.js creates (ADR-233), and which is why the console loads in place. The hand-written scripts share `static/ygg.js` for their websocket backoff,
 fragment polling, focus-preserving swaps, theme detection and storage access; a live-region swap
 gives keyboard focus back to the element it replaced, and skips a region whose fetched markup has
 not changed.
