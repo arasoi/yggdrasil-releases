@@ -1984,6 +1984,25 @@ listed. Each console statement is audited by its verb, size and digest, never it
 `internal/control/dbtool` does the work and knows nothing of HTTP. This replaces the Adminer and
 CloudBeaver add-ons the database seeds used to ship.
 
+**A seed can declare the game's admin tools** (ADR-231). `tools:` lists things inside the game
+(characters, players online) and actions on one of them or on the whole tool, each run as a SQL
+statement through the database tool's tunnel, an RCON command (the top-level `rcon:` block names
+the port and password; the client is `internal/shared/rcon`, run by the control plane over
+`hub.DialTunnel`, so no agent protocol change) or a console line (written through a short-lived
+console subscription, whose next two seconds of output are the reply). Inputs are seed controls,
+rendered by the same `varGroupBody` partial as a server's settings. A value an operator types or a
+row carries reaches SQL only as a bound parameter (`seed.BindSQL`), and a row action posts only the
+row's key: the list is run again and the action acts on the row with that key, so no row value
+comes from the browser. A tool appears on the **Tools** tab of every server that runs its
+container (the database for SQL, the primary for RCON and the console), and on the cluster's Tools
+tab when that container is one of the cluster's `services`, run on the member that runs them.
+`servers.use_tools` and `clusters.use_tools` gate them; every action is audited
+(`server.tool.run`) by tool, action and row key, never its inputs. An action with inputs is a form,
+then a confirmation page that shows the seed's question with the values filled in, then the run;
+one without inputs is a one-button POST with its confirmation. `internal/control/tools` does the
+work and knows nothing of HTTP; `toolCard`, `toolRowMenu`, `toolButton`, `toolOutcome`,
+`toolsBody` and `toolActionBody` in `components.html` render both tabs.
+
 **A container's `ui` may also declare `login`, to auto-submit its own login form** (ADR-152,
 ADR-182) — values yggd already knows (a generated database password, a fixed username) rendered
 through the same templating every other seed string uses. They are rendered only into the addon
