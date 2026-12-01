@@ -1518,7 +1518,7 @@ field — where it used to drop the operator onto the fleet page under the serve
 
 **Controls and data displays come from a standard library** (ADR-232). `templates/ui.html` holds
 the partials (text, number with stepper, slider, toggle, checkbox, radios and segmented control,
-select, date and time, file drop zone, data table, code, relative time, progress, spinner,
+select, filtering combobox, date and time, file drop zone, data table, code, relative time, progress, spinner,
 skeleton), each a native element wired to its label, hint and error; `static/ui.js` holds their
 behaviour as components with a lifecycle (`ygg.ui.define`), started on load and on every swap, so
 a component works the same in a page, a live region and a drawer. A data table sorts, filters,
