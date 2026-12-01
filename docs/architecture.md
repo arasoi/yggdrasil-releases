@@ -2018,7 +2018,9 @@ console subscription, whose next two seconds of output are the reply). Inputs ar
 rendered by the same `varGroupBody` partial as a server's settings. A value an operator types or a
 row carries reaches SQL only as a bound parameter (`seed.BindSQL`), and a row action posts only the
 row's key: the list is run again and the action acts on the row with that key, so no row value
-comes from the browser. A tool appears on the **Tools** tab of every server that runs its
+comes from the browser. An input can be a picker over a tool's list
+(`options_from`): the form reads the list into a combobox, and the run reads it again and refuses a
+value that is no longer one of its rows, the same rule. A tool appears on the **Tools** tab of every server that runs its
 container (the database for SQL, the primary for RCON and the console), and on the cluster's Tools
 tab when that container is one of the cluster's `services`, run on the member that runs them.
 `servers.use_tools` and `clusters.use_tools` gate them; every action is audited
