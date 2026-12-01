@@ -1522,7 +1522,7 @@ select, filtering combobox, date and time, file drop zone, data table, code, rel
 skeleton), each a native element wired to its label, hint and error; `static/ui.js` holds their
 behaviour as components with a lifecycle (`ygg.ui.define`), started on load and on every swap, so
 a component works the same in a page, a live region and a drawer. A data table sorts, filters,
-pages, hides columns and exports CSV in the browser over rows the server rendered. Toasts, a side
+pages, hides columns and exports CSV in the browser over rows the server rendered. A page grouped by node, cluster and server (Allocations, Players) filters across its groups instead: the words typed must be found in a row's text or the headings it sits under, groups left empty hide, and the filter is applied again after each live update. Toasts, a side
 drawer (a native `<dialog>` whose content is fetched from an ordinary page) and deferred sections
 (a skeleton replaced by its region, fetched through `X-Ygg-Regions`) complete it. `/ui` renders
 every component with sample data. The set was chosen from what nine design systems agree on,
