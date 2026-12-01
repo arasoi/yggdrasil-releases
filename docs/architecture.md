@@ -1516,6 +1516,27 @@ them but sign-out. **A refused server action re-renders the page it came from** 
 Backups, Settings, /installs or the fleet card that posted it, chosen by the form's own `origin`
 field — where it used to drop the operator onto the fleet page under the server's URL.
 
+**Controls and data displays come from a standard library** (ADR-232). `templates/ui.html` holds
+the partials (text, number with stepper, slider, toggle, checkbox, radios and segmented control,
+select, date and time, file drop zone, data table, code, relative time, progress, spinner,
+skeleton), each a native element wired to its label, hint and error; `static/ui.js` holds their
+behaviour as components with a lifecycle (`ygg.ui.define`), started on load and on every swap, so
+a component works the same in a page, a live region and a drawer. A data table sorts, filters,
+pages, hides columns and exports CSV in the browser over rows the server rendered. Toasts, a side
+drawer (a native `<dialog>` whose content is fetched from an ordinary page) and deferred sections
+(a skeleton replaced by its region, fetched through `X-Ygg-Regions`) complete it. `/ui` renders
+every component with sample data. The set was chosen from what nine design systems agree on,
+leaning on native elements where they are good enough.
+
+**Pages load in place** (ADR-232). A same-origin link, a GET form and a POST form outside every
+live region are fetched and the page's `<main>`, title and rail state swapped in, with history,
+so the rail, the live-events socket and the scroll of everything outside `<main>` survive a
+click; components are torn down and started around the swap and `ygg:page` tells the shared
+scripts. A page whose scripts differ from the current one's (the console's terminal, an editor,
+a newer build) loads normally, as does any failure, so nothing depends on it. Pages join by
+moving their scripts onto the component lifecycle and marking them `data-nav-safe`, as the
+server page's stats and graphs panels have.
+
 **A section that appears on more than one page is one partial** (ADR-187): the file browser and
 editor (server and cluster alike, so a cluster's upload gained ADR-146's extract option the copy
 had missed), the access-grants card, the cluster create form and delete dialog, the backup
@@ -1982,7 +2003,11 @@ runs one statement at a time (up to 500 rows shown, 30 seconds each, a second st
 semicolon refused on MariaDB/MySQL); every identifier the tool puts in SQL is one the database just
 listed. Each console statement is audited by its verb, size and digest, never its text.
 `internal/control/dbtool` does the work and knows nothing of HTTP. This replaces the Adminer and
-CloudBeaver add-ons the database seeds used to ship.
+CloudBeaver add-ons the database seeds used to ship. Since ADR-232 the tab is an explorer: the
+databases and a filterable table list in a sidebar, the chosen table's rows and (folded) its
+structure beside them, rows and results as data tables that sort, filter, hide columns and export
+CSV, and a console where Ctrl+Enter runs and the statements run in this browser tab are offered
+again (session storage only).
 
 **A seed can declare the game's admin tools** (ADR-231). `tools:` lists things inside the game
 (characters, players online) and actions on one of them or on the whole tool, each run as a SQL
@@ -1999,7 +2024,10 @@ tab when that container is one of the cluster's `services`, run on the member th
 `servers.use_tools` and `clusters.use_tools` gate them; every action is audited
 (`server.tool.run`) by tool, action and row key, never its inputs. An action with inputs is a form,
 then a confirmation page that shows the seed's question with the values filled in, then the run;
-one without inputs is a one-button POST with its confirmation. `internal/control/tools` does the
+one without inputs is a one-button POST with its confirmation. Since ADR-232 each list is its own region: a page load renders skeletons that each fetch
+their list, so a slow game holds up only its own card; lists are data tables (sort, filter,
+page, columns, CSV); an action with inputs opens in the side drawer, where its confirmation and
+any refusal stay, and its result replaces the page in place. `internal/control/tools` does the
 work and knows nothing of HTTP; `toolCard`, `toolRowMenu`, `toolButton`, `toolOutcome`,
 `toolsBody` and `toolActionBody` in `components.html` render both tabs.
 
