@@ -2264,7 +2264,7 @@ fallback, and both routes converge on the same `internal/seed.Parse` and `Valida
 loads through.
 
 **The editor is organised into tabs beside
-a validation rail** (six since ADR-185 — see below), a visual pass over the same form above rather than a new one (ADR-079's
+a validation rail** (six since ADR-185, seven since ADR-234 — see below), a visual pass over the same form above rather than a new one (ADR-079's
 amendment). Every tab's fields stay in the one `<form>` regardless of which is showing —
 `static/seedtabs.js` toggles `hidden` client-side, so a hidden tab's inputs still submit and the
 page is every field, unfiltered, with the script absent. The rail runs the same `Validate` a save
@@ -2291,6 +2291,8 @@ two-forms-cannot-nest rule, ADR-079): nesting would mean the dialog's own `<form
 close button falls back to submitting the outer form instead of dismissing the dialog.
 
 **ADR-185 reorganised the editor's layout and flow without changing a field name.** The tabs are Identity, Art, Containers (containers, readiness, crash, stop, log rules), Configuration (variables, groups, settings, config files, migrations), Install and Storage and network (writable paths, backup, cluster, connect) — the old Runtime tab held eleven sections and Networking two. Each checks-rail item links to the field it is about rather than only its tab, and presentation suggestions are kept apart from warnings. Every repeatable row can be moved up or down (renumbering its fields, since the decoder orders by index), removed, and — for variables, settings, containers, steps, config files and migrations — folded, with a filter and Expand/Collapse all on a long list; a card's title follows what is typed. Save is sticky, the page warns before unsaved changes are lost, and a save lands back on the seed's own editor, on the same tab, with a notice. The raw YAML pane became an explicit Form | YAML switch that converts on the server and writes nothing, so the two can no longer hold different edits; a pasted seed that fails to save stays visible beside its error. The artwork dialog sits outside the form, so closing it can no longer submit the seed. The install step's app id has a *Look up on Steam* button again (the cached `/seeds/steam-lookup` the chooser uses, reporting the app's name and whether it has a Linux build) and a SteamDB link, and the chooser's Steam start stores the app id for artwork and picks `steamcmd-proton` for a Windows-only app. Below 1100px the rail moves above the form, and nothing on the page is wider than a 375px viewport.
+
+**A seventh tab, Tools, edits `rcon` and `tools`** (ADR-234), which a seed declaring them used to open in its YAML view for. A tool is a card of its list (backend, key, command or pattern, columns) and its actions (row and dangerous toggles, a confirmation, backend and command, and inputs), an input being the same control card variables use with the options a tool input may not carry left out and, for a select or combo, the `options_from` fields. The statement or command is one textarea beside a backend select, so only the chosen backend's field exists in the document. Tools nest four deep, so the editor's row placeholders gained two tokens, `__K__` for inputs and `__L__` for an input's options.
 
 **`/seeds/new` is a chooser before it is a form**: from a Steam app id (looks up the same
 `internal/control/steam` lookup `/seeds/steam-lookup` serves, and
