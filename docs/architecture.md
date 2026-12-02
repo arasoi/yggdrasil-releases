@@ -2264,7 +2264,7 @@ fallback, and both routes converge on the same `internal/seed.Parse` and `Valida
 loads through.
 
 **The editor is organised into tabs beside
-a validation rail** (six since ADR-185, seven since ADR-234 — see below), a visual pass over the same form above rather than a new one (ADR-079's
+a validation rail** (six since ADR-185, seven since ADR-234, eight since ADR-237 — see below), a visual pass over the same form above rather than a new one (ADR-079's
 amendment). Every tab's fields stay in the one `<form>` regardless of which is showing —
 `static/seedtabs.js` toggles `hidden` client-side, so a hidden tab's inputs still submit and the
 page is every field, unfiltered, with the script absent. The rail runs the same `Validate` a save
@@ -2726,8 +2726,13 @@ confirmation read in the request's language.
 `locales/<lang>.yaml` with every piece of the seed's prose as an empty entry under a comment carrying
 the seed's own text, and adds only what is new on a later run, leaving a translator's work alone;
 `ygg-seed locale status` reports how much each language covers. Both sit on `seed.Translatable`,
-`seed.SyncLocale` and `seed.Coverage`, which the seed editor can share. The editor itself has no
-locale tab yet.
+`seed.WriteLocale` and `seed.Coverage`, which the seed editor shares: an eighth tab, **Translations**
+(ADR-237), lists the languages a seed carries and how far each gets, starts another (the same
+scaffold `locale sync` writes), and links to a page of its own per language,
+`/seeds/{id}/locales/{lang}/edit`, with every piece of the seed's text as the label of a field for
+its translation. It saves through `WriteLocale`, so comments and keys the tools do not know survive,
+and only for an operator-owned seed: a catalog bundle is replaced by an update, so a catalog seed is
+saved once in the editor to fork it first.
 
 ## Operator settings
 
