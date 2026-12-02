@@ -2638,6 +2638,12 @@ RCON and console backends. A cluster task visits its members one at a time. A ru
 start because the target was not ready (node offline, server stopped, a backup already running)
 is recorded as skipped with the reason, not failed.
 
+A restart or stop may **warn players first** (ADR-239): a console or RCON line sent 1 to 15
+minutes before the action, where the schedule's time is when the action lands and the run starts a
+lead earlier (`ScheduledTask.NextFire`). A cluster is warned all at once and acted on member by
+member; a server nobody can be warned on costs no wait; a warning that cannot be sent is noted on
+the run and the action goes ahead. Run now never warns or waits.
+
 Creating or changing a task needs `servers.manage_schedule` (or the cluster's) **and** the
 permission of the action it runs, so the schedule never grants more than the action alone would.
 
