@@ -2619,6 +2619,28 @@ time, so a schedule blocked by an offline node or an in-flight job retries on th
 rather than hammering every tick forever, and downtime never produces a backlog of catch-up
 backups.
 
+### Scheduled tasks
+
+Beyond backups, a server or cluster can run any of its everyday actions on a cron schedule
+(ADR-238): restart, stop, start, rebuild, update the game's files, back up, or send a command
+over RCON or the console. A task names one target, an action, a five-field cron expression and
+an IANA time zone, and is managed from the **Schedule** tab on the server or cluster, with a
+fleet-wide list at `/schedule`. `internal/shared/cron` finds the next matching minute in the
+task's zone, passing over the hour a daylight-saving change skips and firing a repeated one once.
+
+`internal/control/scheduler` fires due tasks from the same minute tick that already runs backups
+and the retention prunes (no extra poller). The next run is stored before a run starts and is
+always worked out from now, each run is its own bounded goroutine, and a task still running is
+skipped rather than overlapped. What runs is what the buttons run, reached through
+`web.RunScheduledTask`: the lifecycle handler's own body (`runLifecycle`), `rebuildServer`, the
+backup triggers, the staged install update (so only a restart is downtime), and the seed tools'
+RCON and console backends. A cluster task visits its members one at a time. A run that could not
+start because the target was not ready (node offline, server stopped, a backup already running)
+is recorded as skipped with the reason, not failed.
+
+Creating or changing a task needs `servers.manage_schedule` (or the cluster's) **and** the
+permission of the action it runs, so the schedule never grants more than the action alone would.
+
 Tarring a live database directory produces a corrupt database directory, so containers may
 declare `pre` and `post` backup hooks (`pg_dump` and cleanup) that run inside the container
 before the archive is taken, via `Runtime.Exec` (ADR-042, amending ADR-010). A hook whose
