@@ -2714,6 +2714,14 @@ blank" rule the app's own catalogue follows. `Seed.Localized` is applied whereve
 actually reads a seed's prose — server settings, cluster settings, the seed-creation flow — rather
 than inside seed loading itself, so a caller that only needs the structure pays nothing.
 
+**A seed's admin tools translate the same way** (ADR-235): `Locale.Tools`, keyed by tool id, carries
+a tool's name and description, the labels of the columns its list declares (by column name), and
+each action's name, description, confirmation and inputs (a label, a description and option text,
+as a variable's translate). Identifiers, the run itself and a row action's templates are never
+touched. A translated confirmation is a template, so lint dry-renders it as it does the authored one.
+The two Tools tab hosts apply `Localized` to the seed, so the tab, an action's form and its
+confirmation read in the request's language.
+
 What is still missing is authoring, not the mechanism: neither the seed editor nor `ygg-seed` has
 any locale-aware tooling, so a translator hand-writes `locales/<lang>.yaml` directly into the
 bundle. That is a real gap, and the honest one to carry forward here in this document's place.
