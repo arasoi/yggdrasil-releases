@@ -2722,9 +2722,12 @@ touched. A translated confirmation is a template, so lint dry-renders it as it d
 The two Tools tab hosts apply `Localized` to the seed, so the tab, an action's form and its
 confirmation read in the request's language.
 
-What is still missing is authoring, not the mechanism: neither the seed editor nor `ygg-seed` has
-any locale-aware tooling, so a translator hand-writes `locales/<lang>.yaml` directly into the
-bundle. That is a real gap, and the honest one to carry forward here in this document's place.
+**Authoring has a tool now** (ADR-236): `ygg-seed locale sync <bundle> <lang>` writes
+`locales/<lang>.yaml` with every piece of the seed's prose as an empty entry under a comment carrying
+the seed's own text, and adds only what is new on a later run, leaving a translator's work alone;
+`ygg-seed locale status` reports how much each language covers. Both sit on `seed.Translatable`,
+`seed.SyncLocale` and `seed.Coverage`, which the seed editor can share. The editor itself has no
+locale tab yet.
 
 ## Operator settings
 
