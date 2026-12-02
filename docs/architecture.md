@@ -695,7 +695,9 @@ clusters turned out to need. **A cluster is created from `/clusters`, on its own
 server joins it: a name, a seed filtered to those declaring `cluster.supported`, and a node.
 Creating one writes only the row; the shared volume is a directory `ensureMountSources` creates
 when the first member's containers are actually built (ADR-018), and the page says so rather
-than implying the volume already exists. A server joins from a dropdown listing every cluster
+than implying the volume already exists. A cluster's own page has a **New server** button that opens the same form for the cluster's game,
+already joined to it and aimed at its node (`?seed=&cluster=&node=`), shown only to someone who may
+create servers. A server joins from a dropdown listing every cluster
 for the seed it is being created from, each option naming its node — a mismatch is refused with
 a message naming the right node — and an existing server joins or leaves from the cluster's own
 page or from `/clusters`, both offering a select of *eligible* servers: same seed, same node,
