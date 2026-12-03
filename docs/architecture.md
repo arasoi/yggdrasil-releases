@@ -808,6 +808,15 @@ else. `partOf` decides what a server runs (everything, the game only, the servic
 every rule above that names the host applies to whichever member runs the services. Creating a
 cluster of such a seed creates its services server, `<cluster> services`, on the cluster's node.
 
+**A cluster's members can share a writable directory and take turns starting** (ADR-240). A
+writable path with `scope: cluster` is mounted from the cluster's volume
+(`.ygg-shared/<from>`) for every member instead of each server's own directory, for something the
+game downloads into its install that every member needs one copy of (ASA's mods); the cluster
+backup leaves it out unless `backup.include` names it, and a member's own backup never has it.
+`cluster.serial_start` starts the members on their node one at a time: the agent holds a cluster
+start turn from a member's start until it leaves `starting`, and another member's start, a crash
+restart included, waits in `starting` for it (protocol 23, `PodSpec.serial_start`).
+
 **A cluster's page shows the game servers its host runs for everyone, and the ports it holds for
 servers started on demand** (ADR-229). A seed lists, under `cluster.shared_servers`, the services
 players join (a Dune battlegroup's Arrakeen, Harko Village and Deep Desert); each is a card beside
