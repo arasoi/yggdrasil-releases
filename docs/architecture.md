@@ -1906,7 +1906,8 @@ update check (ADR-171), and an agent-binary signature bound to its version and a
 a download step's sha256 pin (ADR-183), and since then the SteamCMD diagnostics (ADR-189), install
 clones (ADR-190), the RCON stop (ADR-211), the container tunnel (ADR-216), the install a pod
 mounts on every state change (ADR-226), a cluster's shared network (ADR-228), its members'
-turn-taking start (ADR-240) and the images an install loaded (ADR-243), taking it to 24.
+turn-taking start (ADR-240), the images an install loaded (ADR-243) and a tool's command in a
+container (ADR-246), taking it to 25.
 `op: load_image` itself, unlike every one of
 those, needed no bump at all — it reuses wire fields already generic since protocol 2.
 `internal/configfile` is the shared key-patching implementation behind both
@@ -2060,15 +2061,20 @@ again (session storage only).
 (characters, players online) and actions on one of them or on the whole tool, each run as a SQL
 statement through the database tool's tunnel, an RCON command (the top-level `rcon:` block names
 the port and password; the client is `internal/shared/rcon`, run by the control plane over
-`hub.DialTunnel`, so no agent protocol change) or a console line (written through a short-lived
-console subscription, whose next two seconds of output are the reply). Inputs are seed controls,
+`hub.DialTunnel`, so no agent protocol change), a console line (written through a short-lived
+console subscription, whose next two seconds of output are the reply) or, since ADR-246, a command
+run inside one of the pod's containers (`exec`: the agent runs the argv through `Runtime.Exec`,
+asked by protocol 25's `ContainerExec` request/reply, `hub.ContainerExec`; its output is the reply
+and a non-zero exit a failure; template functions `dict`, `json`, `b64`, `int` and the like build
+a structured message without splicing a typed value into it). Inputs are seed controls,
 rendered by the same `varGroupBody` partial as a server's settings. A value an operator types or a
 row carries reaches SQL only as a bound parameter (`seed.BindSQL`), and a row action posts only the
 row's key: the list is run again and the action acts on the row with that key, so no row value
 comes from the browser. An input can be a picker over a tool's list
 (`options_from`): the form reads the list into a combobox, and the run reads it again and refuses a
 value that is no longer one of its rows, the same rule. A tool appears on the **Tools** tab of every server that runs its
-container (the database for SQL, the primary for RCON and the console), and on the cluster's Tools
+container (the database for SQL, the primary for RCON and the console, the named container for
+exec), and on the cluster's Tools
 tab when that container is one of the cluster's `services`, run on the member that runs them.
 `servers.use_tools` and `clusters.use_tools` gate them; every action is audited
 (`server.tool.run`) by tool, action and row key, never its inputs. An action with inputs is a form,
