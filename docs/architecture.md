@@ -508,7 +508,9 @@ must write to are bind-mounted over the read-only layer from the server's own di
 ```
 
 Docker handles nested bind mounts natively, so this needs no overlayfs and no privileged
-mounts. Seeds declare which subpaths are per-server writable.
+mounts. Seeds declare which subpaths are per-server writable. They are the primary's; a sidecar sees its
+own volumes, plus, read-only, any writable path it names in `mount_writable` (ADR-242) — a
+second map server of the same game reading the settings files the primary is given.
 
 Some games offer native equivalents — ARK's `-AltSaveDirectoryName` separates saves within
 one install without any mount trickery. Seeds can use either mechanism; the bind-mount
@@ -1866,6 +1868,16 @@ none, since `op` and `from` were already generic fields an agent on any protocol
 carries; an agent that predates the op simply refuses it loudly rather than misinterpreting
 anything.
 
+**A loaded image's tag follows the install, not the seed** (ADR-243). The archive names what it
+loads, and Dune retags every image with each build, so a seed pinning a tag kept a battlegroup on
+the previous build's images after an update. The agent reports each `load_image` step's resulting
+reference on the install job's terminal message (`InstallProgress.loaded_images`, protocol 24),
+the hub stores them on the build's row (`installs.loaded_images`), and `followLoadedImages`
+rewrites every loaded-only container in a server's pod spec to the reference its install loaded
+under the same repository, at both places a pod spec is built. A staged build records its own, so
+a swap moves servers onto the new tags and a rollback back onto the old ones. An install that
+recorded nothing keeps the seed's `ref`.
+
 The list travels to the agent on `InstallStart` and `internal/agent/install` executes it. Two
 things deliberately do **not** travel, for the same reason: a step's `if` is evaluated by the
 control plane and a false step is simply not sent, and a symbolic base image is resolved by the
@@ -1883,7 +1895,8 @@ install step rather than a registry (ADR-155), a one-shot container (ADR-156), t
 update check (ADR-171), and an agent-binary signature bound to its version and architecture plus
 a download step's sha256 pin (ADR-183), and since then the SteamCMD diagnostics (ADR-189), install
 clones (ADR-190), the RCON stop (ADR-211), the container tunnel (ADR-216), the install a pod
-mounts on every state change (ADR-226) and a cluster's shared network (ADR-228), taking it to 22.
+mounts on every state change (ADR-226), a cluster's shared network (ADR-228), its members'
+turn-taking start (ADR-240) and the images an install loaded (ADR-243), taking it to 24.
 `op: load_image` itself, unlike every one of
 those, needed no bump at all — it reuses wire fields already generic since protocol 2.
 `internal/configfile` is the shared key-patching implementation behind both
