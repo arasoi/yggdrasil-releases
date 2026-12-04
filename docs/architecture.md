@@ -1371,6 +1371,16 @@ maintain a player list on the server's page and a count on the fleet list (obser
 see the "Player lists and crash detection" section of `docs/conventions.md` for why it is
 discarded on stop and shown only when a seed declares the rule).
 
+**A game that prints no join line can be asked who is on instead** (ADR-245). A tool's list
+marked `players: true` is read once a minute, on the telemetry collector's tick, on every running
+server that runs the tool, and each server's player list becomes exactly its rows
+(`web.RefreshPlayers`, `store.ReplaceServerPlayers`, keeping the join time of whoever stayed). In a
+cluster tool a row's `ordinal` column names the member a player is on, and a row without one is on
+the member that read the list (a Dune battlegroup's services server, which runs its shared maps).
+Such a seed tracks players like one with join rules, so fleet cards, a cluster's Players tile,
+`/players` and the update swap's wait for an empty server all count them. A list that cannot be
+read leaves the lists as they were.
+
 **A join rule may optionally also capture a Steam ID** (ADR-119), the same way it already
 captures the player's name. Where present, `internal/control/steam.GetPlayerSummaries`
 resolves it to a cached persona name and avatar (`internal/control/web/steam_player_cache.go`, a
