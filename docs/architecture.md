@@ -828,6 +828,15 @@ seed's `cluster.on_demand` reserves, on whoever runs the services, one run of co
 server the cluster may start on demand, under the role `on-demand`: allocated after the pod's own
 ports, best-effort, shown as one line rather than a row each. Nothing starts those servers yet.
 
+**A cluster's members can be rebuilt or updated together from its page** (ADR-241). Its ⋯ menu,
+and a banner when a member is behind its seed or a member's install has an update available, offer
+**Rebuild all members** (`servers.rebuild` on the cluster) and **Update game files**
+(`installs.manage`). Rebuild calls each member's own rebuild in turn, the member running the
+services first (`rebuildMembers`, which the cluster settings save uses too); Update stages the
+install update once per distinct install the members run on (`updateMembersGame`), so a shared
+install is downloaded once and its swap moves each server over with a restart (ADR-191). A member
+that could not be rebuilt or updated is named with why.
+
 **The shared volume is deleted only if explicitly asked for**, as a separate checkbox on the
 delete, since it is a different loss from the row — for ARK it is every character ever
 transferred between those maps. It travels as its own `DeleteClusterVolume` command rather than
@@ -2637,7 +2646,8 @@ backups.
 
 Beyond backups, a server or cluster can run any of its everyday actions on a cron schedule
 (ADR-238): restart, stop, start, rebuild, update the game's files, back up, or send a command
-over RCON or the console. A task names one target, an action, a five-field cron expression and
+over RCON or the console. A cluster task updates the game's files once per install its members run
+on, not once per member (ADR-241). A task names one target, an action, a five-field cron expression and
 an IANA time zone, and is managed from the **Schedule** tab on the server or cluster, with a
 fleet-wide list at `/schedule`. `internal/shared/cron` finds the next matching minute in the
 task's zone, passing over the hour a daylight-saving change skips and firing a repeated one once.
