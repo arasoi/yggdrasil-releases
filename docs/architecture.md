@@ -591,6 +591,8 @@ type Runtime interface {
     ReapOrphans(ctx context.Context) (OrphanReport, error)  // startup leftover sweep (ADR-088)
     LoadImage(ctx context.Context, tarPath string) (ref string, err error)  // op: load_image (ADR-155)
     Endpoints(ctx context.Context, id ServerID, role string, port uint16) ([]string, error) // ADR-216
+    StartInstance(ctx context.Context, spec PodSpec, role string) error                  // ADR-247
+    StopInstance(ctx context.Context, id ServerID, role string, stop StopSpec) error     // ADR-247
 }
 ```
 
@@ -828,7 +830,23 @@ players join (a Dune battlegroup's Arrakeen, Harko Village and Deep Desert); eac
 the members with its state, address and host, leading to that container's console on the host. A
 seed's `cluster.on_demand` reserves, on whoever runs the services, one run of consecutive ports per
 server the cluster may start on demand, under the role `on-demand`: allocated after the pod's own
-ports, best-effort, shown as one line rather than a row each. Nothing starts those servers yet.
+ports, best-effort, shown as one line rather than a row each.
+
+**A cluster can start those servers itself, one container each** (ADR-247). A seed's
+`cluster.on_demand` names a template `container` and a `wanted` tool whose list, keyed, is the
+servers wanted now (Dune's stand-in for Funcom's operator records the maps the director asks for).
+Whoever runs the services gets one instance of the template per row, in role `<container>-<slot>`
+on the lowest free slot of the reservation, its templates reading that slot's ports under the
+reservation's names and the row as `.Instance`. `ondemand.Watcher`, the seventh poller, reads every
+wanted list every ten seconds and calls `ReconcileOnDemand`, which records each instance in
+`server_instances`, starts a new row's (`InstanceStart`, protocol 26), stops a gone row's, an exited
+one's or one never reported (`InstanceStop`, SIGTERM then 120 seconds), backs a failing row off, and
+forgets them all when the server stops; a rebuild's Destroy clears them too. Every pod spec of that
+server carries its instances, marked `ContainerSpec.instance`; the agent's Provision and Start skip
+them, Stop takes them down first, and an instance's exit never restarts it, degrades the server or
+moves its state. Its container is labelled `ygg.pod.instance` at label schema 2, so an older agent
+still adopts every ordinary container. The cluster page shows each as a card beside the shared
+servers, leading to its console. The template itself runs nowhere.
 
 **A cluster's members can be rebuilt or updated together from its page** (ADR-241). Its ⋯ menu,
 and a banner when a member is behind its seed or a member's install has an update available, offer
@@ -864,6 +882,7 @@ Every container is labelled at creation:
 | `ygg.install.id` | Referenced install, if any |
 | `ygg.cluster.id` | Cluster membership, if any |
 | `ygg.seed.id` / `ygg.seed.version` | What produced this container |
+| `ygg.pod.instance` | Marks an on-demand instance (ADR-247); written only on one, at schema 2 |
 | `ygg.schema` | Label schema version, so future agents can migrate old containers |
 
 On startup the agent enumerates labelled containers and rebuilds its world from them —
@@ -1906,8 +1925,8 @@ update check (ADR-171), and an agent-binary signature bound to its version and a
 a download step's sha256 pin (ADR-183), and since then the SteamCMD diagnostics (ADR-189), install
 clones (ADR-190), the RCON stop (ADR-211), the container tunnel (ADR-216), the install a pod
 mounts on every state change (ADR-226), a cluster's shared network (ADR-228), its members'
-turn-taking start (ADR-240), the images an install loaded (ADR-243) and a tool's command in a
-container (ADR-246), taking it to 25.
+turn-taking start (ADR-240), the images an install loaded (ADR-243), a tool's command in a
+container (ADR-246) and a cluster's servers started on demand (ADR-247), taking it to 26.
 `op: load_image` itself, unlike every one of
 those, needed no bump at all — it reuses wire fields already generic since protocol 2.
 `internal/configfile` is the shared key-patching implementation behind both
