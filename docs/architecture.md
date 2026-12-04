@@ -2068,7 +2068,12 @@ their list, so a slow game holds up only its own card; lists are data tables (so
 page, columns, CSV); an action with inputs opens in the side drawer, where its confirmation and
 any refusal stay, and its result replaces the page in place. `internal/control/tools` does the
 work and knows nothing of HTTP; `toolCard`, `toolRowMenu`, `toolButton`, `toolOutcome`,
-`toolsBody` and `toolActionBody` in `components.html` render both tabs.
+`toolsBody` and `toolActionBody` in `components.html` render both tabs. A list marked
+`overview: true` is also a card on the Overview, the cluster's or the server's (ADR-244), for a
+viewer holding the same permission: `overviewToolCard` loads the list from the Tools tab into the
+card itself and again every minute while the tab is visible (the `defer` component's
+`data-regions` and `data-refresh`). The card is deliberately not a region of the Overview, which
+renders no tools, so a live re-read of the Overview never redraws it.
 
 **A container's `ui` may also declare `login`, to auto-submit its own login form** (ADR-152,
 ADR-182) — values yggd already knows (a generated database password, a fixed username) rendered
