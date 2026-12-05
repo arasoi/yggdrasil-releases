@@ -2126,7 +2126,20 @@ request; each data component is a region of the panel's page, deferred there, an
 Overview the panel's components load from that page in one request and again every minute.
 Panels and tool blocks show only to holders of `servers.use_tools`/`clusters.use_tools`, and a
 viewer without it gets the rest of the view. Nothing a seed writes reaches the browser as markup,
-so the CSP is unchanged. Scripts, the capability broker and the designer are later phases.
+so the CSP is unchanged.
+
+**A panel can run the seed's own Starlark scripts** (ADR-250, phase 2; seed-spec §19). A stat or
+table reads `script: <id>.<function>` and an `actions` component, or a script table's row actions,
+run one. `internal/control/scripting` is the runner and the capability broker: a fresh thread per
+call with a step, time, call and output budget, and the modules `db`, `rcon`, `console` and `exec`
+as the only way out, each refusing access the seed's `uses:` does not declare or an operator has
+not allowed. Its backends are the tools' own (`scriptBackends` over `toolBackends`), so a script
+reaches exactly the containers a tool would. A run's database statements are one transaction
+(`dbtool.Tx`), read-only unless the seed may write, committed only when the run succeeds. Grants
+are `seed_grants` rows set on `/seeds/{id}/access` (step-up) and read for every run; a later seed
+version asking for more than a grant covers is not allowed until allowed again. A script panel is
+offered where every container its scripts could reach runs (`panelContainers`, from the modules
+each file names). Actions audit as `server.panel.action`, by digest. The designer is phase 3.
 
 **A container's `ui` may also declare `login`, to auto-submit its own login form** (ADR-152,
 ADR-182) — values yggd already knows (a generated database password, a fixed username) rendered
