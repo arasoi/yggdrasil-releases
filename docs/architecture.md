@@ -2113,6 +2113,21 @@ card itself and again every minute while the tab is visible (the `defer` compone
 `data-regions` and `data-refresh`). The card is deliberately not a region of the Overview, which
 renders no tools, so a live re-read of the Overview never redraws it.
 
+**A seed can lay out pages of its own and its Overviews** (ADR-249, phase 1; seed-spec §18).
+`panels:` are trees of text, stat tiles, data tables, cards and grids filled from tool lists,
+each a tab (`/servers/{id}/panels/{panel}`, `/clusters/{id}/panels/{panel}`) where a server or a
+cluster's services run every tool it reads. `views:` arrange a server's or cluster's Overview on
+a 12-column grid of cells stacking named blocks (Yggdrasil's own, `tool:<id>`, `panel:<id>`);
+everything above the Overview stays Yggdrasil's, and a seed with no view gets
+`seed.DefaultServerView`/`DefaultClusterView`, which are today's layout. Every block is one
+partial in `views.html`, and the server's side column is one live region per block, so a block
+moves without losing its live updates. `panelBuild` (`panels.go`) reads each list once per
+request; each data component is a region of the panel's page, deferred there, and on an
+Overview the panel's components load from that page in one request and again every minute.
+Panels and tool blocks show only to holders of `servers.use_tools`/`clusters.use_tools`, and a
+viewer without it gets the rest of the view. Nothing a seed writes reaches the browser as markup,
+so the CSP is unchanged. Scripts, the capability broker and the designer are later phases.
+
 **A container's `ui` may also declare `login`, to auto-submit its own login form** (ADR-152,
 ADR-182) — values yggd already knows (a generated database password, a fixed username) rendered
 through the same templating every other seed string uses. They are rendered only into the addon
