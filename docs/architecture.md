@@ -2096,7 +2096,8 @@ the chosen row from that second read as `.Picked.<input>.<column>` (ADR-248), so
 player to where the picked one stands without either position coming from the browser. A tool appears on the **Tools** tab of every server that runs its
 container (the database for SQL, the primary for RCON and the console, the named container for
 exec), and on the cluster's Tools
-tab when that container is one of the cluster's `services`, run on the member that runs them.
+tab when that container is one of the cluster's `services`, run on the member that runs them
+(and only while that member runs it: an optional service's tool is left out until it is enabled).
 `servers.use_tools` and `clusters.use_tools` gate them; every action is audited
 (`server.tool.run`) by tool, action and row key, never its inputs. An action with inputs is a form,
 then a confirmation page that shows the seed's question with the values filled in, then the run;
