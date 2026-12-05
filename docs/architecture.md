@@ -2091,7 +2091,9 @@ row carries reaches SQL only as a bound parameter (`seed.BindSQL`), and a row ac
 row's key: the list is run again and the action acts on the row with that key, so no row value
 comes from the browser. An input can be a picker over a tool's list
 (`options_from`): the form reads the list into a combobox, and the run reads it again and refuses a
-value that is no longer one of its rows, the same rule. A tool appears on the **Tools** tab of every server that runs its
+value that is no longer one of its rows, the same rule. A command or confirmation reads the rest of
+the chosen row from that second read as `.Picked.<input>.<column>` (ADR-248), so a teleport sends a
+player to where the picked one stands without either position coming from the browser. A tool appears on the **Tools** tab of every server that runs its
 container (the database for SQL, the primary for RCON and the console, the named container for
 exec), and on the cluster's Tools
 tab when that container is one of the cluster's `services`, run on the member that runs them.
