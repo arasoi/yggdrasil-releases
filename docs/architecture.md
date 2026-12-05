@@ -2151,6 +2151,21 @@ selects it, on sample data (`sampleSource`) or live against one of the seed's se
 the author may use, after a recent step-up, under the stored grants with the database read-only;
 actions never run in a preview.
 
+**Scripts reach files, the web, their own store and the server, and run from triggers**
+(ADR-252, phase 4; seed-spec §20). The broker gains `files` (paths the seed declares under the
+server's directory, through the agent's file sandbox), `http` (declared hosts over https, through
+`netguard`, every redirect held to them too), `kv` (JSON values in `seed_kv`, scoped to the cluster
+when the run is on the member running its services and to the server otherwise) and `server`
+(state and players; start, stop, restart through `runLifecycle`). Store writes, file writes and
+server actions wait for the run to end well and its transaction to commit; a panel's data
+functions and a preview may read them and change none, and a button's server action also needs the
+user's `servers.lifecycle`. `ctx.now` is the run's start. `triggers:` run a function every N
+minutes from the scheduler's minute tick (`web.RunSeedTriggers`, no new poller) or on a join or
+leave from `hub.PlayerObserver`, as the seed under its grants (`trigger` is a kind of its own), on
+every running server whose pod runs what the script reaches; at most eight at once and never two of
+one trigger in one scope. Each one's last run per scope is in `seed_trigger_runs`, shown on the
+Access page, and a deleted server or cluster takes its scope's store and records with it.
+
 **A container's `ui` may also declare `login`, to auto-submit its own login form** (ADR-152,
 ADR-182) — values yggd already knows (a generated database password, a fixed username) rendered
 through the same templating every other seed string uses. They are rendered only into the addon
