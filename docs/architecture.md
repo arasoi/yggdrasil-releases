@@ -559,6 +559,7 @@ The block above is a node's layout, under the *agent's* `data_dir`. The *control
 /var/lib/yggdrasil/pki/signing.key           # binary-signing key, a distinct trust role (ADR-040)
 /var/lib/yggdrasil/pki/settings.key          # encrypts secret settings at rest (ADR-181)
 /var/lib/yggdrasil/pki/device.key            # seals sign-in device cookies (ADR-181)
+/var/lib/yggdrasil/pki/ssh.key               # signs in to seed scripts' SSH hosts (ADR-253)
 /var/lib/yggdrasil/agent-binaries/<sha256>/  # signed agent binaries, content-addressed (ADR-040)
 /var/lib/yggdrasil/binary-archive/<channel>  # one saved yggd build per release channel (ADR-056)
 /var/lib/yggdrasil/yggd.db                   # SQLite (ADR-005)
@@ -2166,6 +2167,17 @@ every running server whose pod runs what the script reaches; at most eight at on
 one trigger in one scope. Each one's last run per scope is in `seed_trigger_runs`, shown on the
 Access page, and a deleted server or cluster takes its scope's store and records with it.
 
+**Scripts reach outside hosts over SSH, and seeds share panels** (ADR-253, phase 5; seed-spec
+§21). A seed names hosts by labels (`uses.ssh`), never addresses: an administrator adds hosts on
+the Security page (`ssh_hosts`, the host key pinned when added) and binds each label of each seed
+on its Access page (`seed_ssh_hosts`). `internal/control/sshhost` signs in with the control
+plane's own key (`pki/ssh.key`, its public half shown there), refuses any host whose key changed,
+any node's address and every special-purpose range, and quotes argv word by word. `imports:` copies
+another seed's script panels, their scripts and their translations into a seed once every seed is
+loaded (`seed.ResolveImports`); the borrowed scripts run under the borrower's `uses:` and grants,
+and the editor writes only the seed's own (`Seed.Own`). A locale's `panels.<id>` translates a
+panel (ADR-235's tools rule extended), its components' words keyed by the authored text.
+
 **A container's `ui` may also declare `login`, to auto-submit its own login form** (ADR-152,
 ADR-182) — values yggd already knows (a generated database password, a fixed username) rendered
 through the same templating every other seed string uses. They are rendered only into the addon
@@ -2881,7 +2893,9 @@ each action's name, description, confirmation and inputs (a label, a description
 as a variable's translate). Identifiers, the run itself and a row action's templates are never
 touched. A translated confirmation is a template, so lint dry-renders it as it does the authored one.
 The two Tools tab hosts apply `Localized` to the seed, so the tab, an action's form and its
-confirmation read in the request's language.
+confirmation read in the request's language. Panels translate the same way since ADR-253 (`Locale.Panels`):
+a panel's name and description, its components' words keyed by the seed's own text, and its
+actions by id.
 
 **Authoring has a tool now** (ADR-236): `ygg-seed locale sync <bundle> <lang>` writes
 `locales/<lang>.yaml` with every piece of the seed's prose as an empty entry under a comment carrying
