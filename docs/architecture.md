@@ -2139,7 +2139,17 @@ reaches exactly the containers a tool would. A run's database statements are one
 are `seed_grants` rows set on `/seeds/{id}/access` (step-up) and read for every run; a later seed
 version asking for more than a grant covers is not allowed until allowed again. A script panel is
 offered where every container its scripts could reach runs (`panelContainers`, from the modules
-each file names). Actions audit as `server.panel.action`, by digest. The designer is phase 3.
+each file names). Actions audit as `server.panel.action`, by digest.
+
+**The seed editor designs them** (ADR-251, phase 3). An *Interface* tab edits panels and views
+and a *Scripts* tab `uses:` and the scripts. Panels and views travel in the form as one JSON
+document each (`panels_json`, `views_json`, decoded as YAML by `seedform`), which
+`static/designer.js` edits through a palette, an outline and an inspector, and a 12-column grid
+for views; without the script the document is the editor. `POST /seeds/design/preview` renders
+the unsaved panel through the panel partials, each component marked with its place so a click
+selects it, on sample data (`sampleSource`) or live against one of the seed's servers whose tools
+the author may use, after a recent step-up, under the stored grants with the database read-only;
+actions never run in a preview.
 
 **A container's `ui` may also declare `login`, to auto-submit its own login form** (ADR-152,
 ADR-182) — values yggd already knows (a generated database password, a fixed username) rendered
@@ -2275,7 +2285,7 @@ same second-writer drift ADR-087 removed — so each fixture names the corner it
 | `env-settings` | settings with `env` destinations, the absent/empty/set tri-state, `promote` migrations, and no install block |
 | `file-settings` | config files managed `once` and `always`, `source_path` templates, `show_if`, and the RCON-needs-a-password template guard |
 | `many-groups` | enough groups to cross `varSection`'s tab threshold, every control type, and a JSON config where numbers and booleans must render unquoted |
-| `addons-branding` | an optional addon container, branding files with real image bytes, a `connect` block, a multi-container pod with health gates, volumes, backup hooks, a `once: true`/`completed` dependency, and two `ui:` tabs — one bare, one with `login.fields` |
+| `addons-branding` | an optional addon container, branding files with real image bytes, a `connect` block, a multi-container pod with health gates, volumes, backup hooks, a `once: true`/`completed` dependency, two `ui:` tabs — one bare, one with `login.fields` — and a script panel with `uses:` and a server view |
 
 A test that needs something none of these declares should add a fixture rather than reach for a
 published seed: a fixture states the property it is there for, where a shipped game states only
@@ -2371,7 +2381,7 @@ fallback, and both routes converge on the same `internal/seed.Parse` and `Valida
 loads through.
 
 **The editor is organised into tabs beside
-a validation rail** (six since ADR-185, seven since ADR-234, eight since ADR-237 — see below), a visual pass over the same form above rather than a new one (ADR-079's
+a validation rail** (six since ADR-185, seven since ADR-234, eight since ADR-237, ten since ADR-251 — see below), a visual pass over the same form above rather than a new one (ADR-079's
 amendment). Every tab's fields stay in the one `<form>` regardless of which is showing —
 `static/seedtabs.js` toggles `hidden` client-side, so a hidden tab's inputs still submit and the
 page is every field, unfiltered, with the script absent. The rail runs the same `Validate` a save
