@@ -2114,6 +2114,19 @@ card itself and again every minute while the tab is visible (the `defer` compone
 `data-regions` and `data-refresh`). The card is deliberately not a region of the Overview, which
 renders no tools, so a live re-read of the Overview never redraws it.
 
+**A tool or a script can call the game's own HTTP API** (ADR-258; seed-spec §17, §19). A seed's
+top-level `api:` names a tcp port of one of its containers, a base path, whether it speaks TLS and
+the credential (Basic, a bearer token or a header, templated). An `http:` run names a method, a
+path and a JSON body; scripts get an `api` module (`get`, `post`, `put`, `patch`, `delete`) behind
+`uses: api: read|write`, a read grant, a panel's data functions and a preview calling GET alone.
+The call goes over `hub.DialTunnel` like the add-on proxy's (`apiBackend`, `tools_api.go`), so the
+control plane names a port, never a host, and a `kind: web` port stays on the node's loopback; no
+agent protocol change. A path value from an input or a row is percent-escaped segment by segment,
+a body is encoded by the control plane field by field, and a call is bounded (10 seconds, 64 KiB
+out, 1 MiB in, no redirects, no proxy). A list's rows are the objects of the array its `rows` path
+names in the JSON reply (`internal/shared/jsonpath`, the walker a version check uses). Palworld,
+whose RCON is deprecated, is the case it was built for.
+
 **A seed can lay out pages of its own and its Overviews** (ADR-249, phase 1; seed-spec §18).
 `panels:` are trees of text, stat tiles, data tables, cards and grids filled from tool lists,
 each a tab (`/servers/{id}/panels/{panel}`, `/clusters/{id}/panels/{panel}`) where a server or a
