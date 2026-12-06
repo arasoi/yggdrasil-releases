@@ -2173,6 +2173,13 @@ top part drawn locked above rows of columns that blocks are dragged into and who
 them), 3 Set it up. It edits `views_json`; a page left alone stays on Yggdrasil's layout and is
 not written.
 
+**The Interface tab is a home of cards** (ADR-257): panel cards say whether each panel is shown
+(a tab, or placed by a layout) and what it holds; a new panel starts from a starter (empty, a list
+with buttons, a settings form, a dashboard) filled from the seed's lists (`starterTools`) or script
+functions; layout cards draw their rows and columns; and panels are borrowed by picking them from
+the installed seeds that offer any (`borrowableSeeds`, `static/borrow-panels.js`), which fills the
+same imports rowset the form submits.
+
 **Scripts reach files, the web, their own store and the server, and run from triggers**
 (ADR-252, phase 4; seed-spec §20). The broker gains `files` (paths the seed declares under the
 server's directory, through the agent's file sandbox), `http` (declared hosts over https, through
