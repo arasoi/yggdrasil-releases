@@ -2178,6 +2178,18 @@ loaded (`seed.ResolveImports`); the borrowed scripts run under the borrower's `u
 and the editor writes only the seed's own (`Seed.Own`). A locale's `panels.<id>` translates a
 panel (ADR-235's tools rule extended), its components' words keyed by the authored text.
 
+**A panel is built from a component library, with conditions and access** (ADR-254; seed-spec
+§22). Beyond text, stats, tables, cards, grids and buttons a panel has headings, dividers, alerts,
+tabs, facts, charts (a server-drawn SVG in the series colours), lists, single values shown as a
+badge, a progress bar, code or a time, and forms (fields filled from a `load` function, saved by
+one action). A table's columns can be formatted the same ways. `show_when` on a component and
+`enabled_when` on an action are single comparisons (the server's state, or a value from a source),
+decided by `panelBuild` and decided again by `runPanelAction` when an action is posted, so a
+hidden or disabled button cannot be posted; a `show_when` reading a source is a region of its own.
+A panel's `access: view` opens it to every viewer (`mayOpenPanel`, `openPanels`), a component's
+`access` narrows to `tools` or `lifecycle` (`panelAllows`), and every action needs at least the
+tools. `refresh` sets how often a component is read again.
+
 **A container's `ui` may also declare `login`, to auto-submit its own login form** (ADR-152,
 ADR-182) — values yggd already knows (a generated database password, a fixed username) rendered
 through the same templating every other seed string uses. They are rendered only into the addon
