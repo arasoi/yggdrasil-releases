@@ -2152,6 +2152,14 @@ selects it, on sample data (`sampleSource`) or live against one of the seed's se
 the author may use, after a recent step-up, under the stored grants with the database read-only;
 actions never run in a preview.
 
+**Panels are designed full screen, from a component library** (ADR-255). The Interface tab lists
+panels as cards; opening one shows the designer over the editor in three numbered zones: the
+library (`designerLibrary`, exactly the components the format holds) with a tree of the panel,
+the panel as it renders at desktop, tablet or phone width, and the selection's settings in
+Content, Data, Behaviour and Access tabs. Components are dragged or clicked onto the panel, into
+cards, columns, tabs or the empty boxes the preview draws (`designEmpty`); `static/panel-designer.js`
+edits the same `panels_json` document and Save panel submits the editor's own save.
+
 **Scripts reach files, the web, their own store and the server, and run from triggers**
 (ADR-252, phase 4; seed-spec §20). The broker gains `files` (paths the seed declares under the
 server's directory, through the agent's file sandbox), `http` (declared hosts over https, through
