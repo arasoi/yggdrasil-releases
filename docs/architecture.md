@@ -1648,6 +1648,9 @@ and every writable path is a bind mount from the server's own directory. A port 
 blank takes the next free port in the node's range; a derived port is shown but not editable.
 Only one rebuild of a server runs at a time: a second — a double-clicked Rebuild, or a settings save
 landing while one is in flight — is refused before it writes or stops anything (ADR-179).
+A rebuild of a running server writes its config files only once the node reports the old game
+stopped (ADR-259): Stop and Destroy are queued while a file write is answered at once, and a game
+that saves its config as it exits (Palworld) used to write its old values back over the new file.
 
 **The page says what saving will do before it does it** (ADR-186). The sticky save bar states
 the consequence worked out from the server's state — a running server is stopped and started
