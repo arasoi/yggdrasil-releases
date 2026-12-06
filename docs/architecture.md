@@ -2145,8 +2145,8 @@ each file names). Actions audit as `server.panel.action`, by digest.
 **The seed editor designs them** (ADR-251, phase 3). An *Interface* tab edits panels and views
 and a *Scripts* tab `uses:` and the scripts. Panels and views travel in the form as one JSON
 document each (`panels_json`, `views_json`, decoded as YAML by `seedform`), which
-`static/designer.js` edits through a palette, an outline and an inspector, and a 12-column grid
-for views; without the script the document is the editor. `POST /seeds/design/preview` renders
+the panel and Overview designers edit (ADR-255, ADR-256, below); without the script the document
+is the editor. `POST /seeds/design/preview` renders
 the unsaved panel through the panel partials, each component marked with its place so a click
 selects it, on sample data (`sampleSource`) or live against one of the seed's servers whose tools
 the author may use, after a recent step-up, under the stored grants with the database read-only;
@@ -2159,6 +2159,19 @@ the panel as it renders at desktop, tablet or phone width, and the selection's s
 Content, Data, Behaviour and Access tabs. Components are dragged or clicked onto the panel, into
 cards, columns, tabs or the empty boxes the preview draws (`designEmpty`); `static/panel-designer.js`
 edits the same `panels_json` document and Save panel submits the editor's own save.
+
+**Overviews and the fleet card are laid out on a picture of the page** (ADR-256). A view block is
+its name or a mapping with `show_when`, `empty`, `refresh` and `access`, decided on the control
+plane (`blockAllows`, `buildSeedView`), so a hidden block is never sent and never widens a role.
+`views.services` lays out a services server's Overview, falling back to the server layout, and
+`views.card` puts up to three stat facts on each fleet card: the fleet page renders a deferred
+region per card (`/servers/{id}/card-facts`), read through the panel stat code and kept a minute
+per server (`cardFactsCache`), so the page's live re-renders read nothing. The Interface tab shows
+a card per page and `static/overview-designer.js` opens it full screen: 1 Blocks (Yggdrasil's
+blocks by plain name, `overviewBlocks`, then the seed's panels and lists), 2 the page (Yggdrasil's
+top part drawn locked above rows of columns that blocks are dragged into and whose edges resize
+them), 3 Set it up. It edits `views_json`; a page left alone stays on Yggdrasil's layout and is
+not written.
 
 **Scripts reach files, the web, their own store and the server, and run from triggers**
 (ADR-252, phase 4; seed-spec §20). The broker gains `files` (paths the seed declares under the
