@@ -862,7 +862,8 @@ that could not be rebuilt or updated is named with why.
 delete, since it is a different loss from the row — for ARK it is every character ever
 transferred between those maps. It travels as its own `DeleteClusterVolume` command rather than
 a file operation: the file sandbox is rooted at one server's directory and a cluster volume
-lives outside every such root (ADR-033). Moving a cluster between nodes is still not possible.
+lives outside every such root (ADR-033). A cluster moves between nodes as a whole, with every member
+(ADR-263, "Moving a server to another node" below).
 
 ## Zero-downtime updates
 
@@ -1681,13 +1682,59 @@ edit (ADR-063). The source node archives the server's writable state and uploads
 control plane stages it; the target downloads, restores, and the server is repointed,
 reallocated, provisioned and — if it was running — started again. The **install does not
 travel**: it is reproducible from the seed (the same reason ADR-023 excludes it from backups),
-so the target resolves its own and the source's refcount drops. When the target's install still has to download, a server that was running is restarted by that install's job once the files exist, not by the move, whose Start would reach a pod that does not exist yet. Ports are reallocated from the
-target's range, so players need the new numbers. A clustered server cannot move on its own,
-since a cluster's volume is node-local (ADR-020). The archive travels over two RPCs of its
-own rather than the persistent stream, exactly as an agent binary does (ADR-041); backups
-themselves remain node-local (ADR-042), which is why a move reclaims the source's *directory*
-(ADR-088) and deliberately not its archives — those did not travel, and removing them would
-destroy the server's backup history as a side effect of moving it.
+so the target resolves its own and the source's refcount drops.
+
+**A move installs the game on the target before it stops anything** (ADR-261). It starts in a
+*preparing* phase: the target's install is resolved (or created and its job dispatched, copied
+from the target's library where it can be, ADR-192) and held by the move in a `server_moves`
+row, while the server keeps running. When that install is ready (`ReconcileInstall` →
+`continueMovesWaitingOn`) the move moves to *transferring*, stops the server and exports; the
+finalize takes the held install as the server's own. So the server is down for its world's
+transfer, not the game's download. An install failing calls the move off with the server
+untouched (`InstallFailed`, discovered by the hub like the staging handlers), and an operator can
+cancel while it prepares; the claim on the phase is atomic, so a cancel and a transfer starting
+at the same moment cannot both win. Every way a move ends without the repoint gives the install
+back exactly once, and never under a running install job: such a reference waits on the row for
+the job to end. **Ports keep their numbers** on the target where it has them free and inside its
+range, and take the next free ones otherwise (`allocateContainerPortsPreferring`); the move's log
+says which changed. The archive travels over two RPCs of its own rather than the persistent
+stream, exactly as an agent binary does (ADR-041).
+
+**A move carries the server's backups too** (ADR-262). While the target prepares, the source
+uploads the archives of every backup of the server it holds (part `backups` of the same two
+RPCs, listed in `move_backups`) and the target downloads them into its own backups directory;
+the transfer waits for both the install and the backups. Finalize moves each backup's row to
+the target with its path cleared (the agent resolves a moved archive from its id) and reclaims
+the source's copy; any other ending removes only the target's copies, since until then the
+source's are the backups. A backup or restore of a server being moved is refused. A node below
+protocol 27 carries nothing, and the backups stay on the source as they always did.
+
+**A cluster moves as a whole** (ADR-263), since its members share a volume on one node
+(ADR-020) and so a member never moves alone. It is the same job, carrying a `server_moves` row
+per member, from the cluster's Settings tab (`clusters.move`). While the cluster keeps running,
+the target installs the game for every member and the members' and the cluster's backups are
+copied over; the rows move from preparing to transferring together, in one statement
+(`AdvanceMovePhase`), so a cancel, a failed install and the transfer starting claim the whole
+move or none of it. Then every member is stopped, the services last, and the source sends every
+member's world and the whole shared volume (mods included) in one upload, so the hub still sees
+one export and one import. Finalize rebinds the cluster, repoints each member as a single move
+does, removes the source's pods, directories and volume, and starts the services first and the
+rest from the move's plan. While a cluster moves nothing joins or leaves it, it is not backed up,
+and no scheduled task runs on it or on a server being moved. Both nodes need protocol 28.
+
+**A node can be drained: everything on it moved off, one move at a time** (ADR-264). Its page's
+Maintenance card leads to a plan (`/nodes/{id}/drain`, `nodes.manage`) listing every standalone
+server and every cluster on it (a member moves with its cluster), each with the nodes it could go
+to and a suggestion: the most free disk, shared out so everything does not land on one node. The
+operator can leave anything where it is. Starting writes the plan (`node_drain_items`) and
+**cordons** the node (`nodes.cordoned`): no server or cluster is created on it and nothing is
+moved to it, until an operator allows new servers again, so a drained node stays empty for its
+maintenance. The moves are the ordinary ones (ADR-261 to ADR-263), started one after another;
+a move that fails or cannot start is recorded and the drain goes on to the next. A drain hears
+that a move ended where moves end (`releaseMove` for every ending without finalize, the hub's
+`MoveSuccessObserver` after a success), and the scheduler's minute tick advances it too, which
+covers anything those miss and a control-plane restart. Stopping a drain skips what has not
+started; the move under way carries on.
 
 **Every node has a page** at `/nodes/{id}` (ADR-065), for the same reason every server does:
 a node was a table row, so the capacity its agent reports at every handshake — cores, memory,
@@ -1930,7 +1977,8 @@ a download step's sha256 pin (ADR-183), and since then the SteamCMD diagnostics 
 clones (ADR-190), the RCON stop (ADR-211), the container tunnel (ADR-216), the install a pod
 mounts on every state change (ADR-226), a cluster's shared network (ADR-228), its members'
 turn-taking start (ADR-240), the images an install loaded (ADR-243), a tool's command in a
-container (ADR-246) and a cluster's servers started on demand (ADR-247), taking it to 26.
+container (ADR-246), a cluster's servers started on demand (ADR-247), a moved server's
+backups (ADR-262) and a whole cluster's move (ADR-263), taking it to 28.
 `op: load_image` itself, unlike every one of
 those, needed no bump at all — it reuses wire fields already generic since protocol 2.
 `internal/configfile` is the shared key-patching implementation behind both
