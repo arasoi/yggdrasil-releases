@@ -2128,7 +2128,8 @@ agent protocol change. A path value from an input or a row is percent-escaped se
 a body is encoded by the control plane field by field, and a call is bounded (10 seconds, 64 KiB
 out, 1 MiB in, no redirects, no proxy). A list's rows are the objects of the array its `rows` path
 names in the JSON reply (`internal/shared/jsonpath`, the walker a version check uses). Palworld,
-whose RCON is deprecated, is the case it was built for.
+whose RCON is deprecated, is the case it was built for. A list may POST, and a dotted body field nests
+(ADR-260), for an API that takes every call at one endpoint (Satisfactory's `/api/v1`).
 
 **A seed can lay out pages of its own and its Overviews** (ADR-249, phase 1; seed-spec §18).
 `panels:` are trees of text, stat tiles, data tables, cards and grids filled from tool lists,
