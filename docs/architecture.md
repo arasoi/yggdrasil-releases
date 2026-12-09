@@ -2860,7 +2860,10 @@ The archive itself is a single `.tar.gz` per backup, written to the agent's `bac
 (node-local — restores read it back on the same node, no transfer involved in this phase) with
 top-level members `writable/<from>/...` (the seed's `server.writable_paths` opted into
 `backup.include`), `volumes/<role>/<from>/...` (sidecar volumes), and `cluster/...` (a cluster's
-shared volume, present only in a cluster backup). Restore extracts the matching members back;
+shared volume, present only in a cluster backup). The writable root (`from: ""`, a seed's
+`backup.include_root`) archives as `writable/...` with nothing between, and leaves out the other
+included paths and the sidecar volumes nested inside it, since each is archived under its own
+name. Restore extracts the matching members back;
 if the server was running, it is stopped first and restarted afterward, reusing install-update's
 stop-before/restart-after bookkeeping (ADR-042) scoped to one server instead of a fleet.
 
