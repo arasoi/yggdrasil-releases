@@ -815,6 +815,7 @@ member, the first included, runs only the game, so restarting or rebuilding one 
 else. `partOf` decides what a server runs (everything, the game only, the services only), and
 every rule above that names the host applies to whichever member runs the services. Creating a
 cluster of such a seed creates its services server, `<cluster> services`, on the cluster's node.
+Its page lists the pod's containers in sections, required services in start order, then the shared maps, then the add-ons (ADR-265), so what the battlegroup needs is not lost among its maps and side-cars.
 
 **A cluster's members can share a writable directory and take turns starting** (ADR-240). A
 writable path with `scope: cluster` is mounted from the cluster's volume
