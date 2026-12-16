@@ -1450,6 +1450,18 @@ filter already uses. A call that would actually reach Steam (a cache miss) spend
 per-account budget — ten, refilled at ten a minute — since every account can reach this page and
 every call spends the operator's one shared API key's quota (ADR-179).
 
+**A game that prints each player's own account id gets a persistent record of everybody it
+has seen** (ADR-267). ARK Survival Ascended identifies a player only by a 32-character EOS id,
+never a Steam ID, so a seed's join rule can capture `account` (a stable identifier, distinct
+from the per-connection `id` and from `steamid`), which is shown beside the name wherever the
+player list is and written to `known_players`, keyed by game, with the servers the player has
+been on and when (`known_player_servers`, cascading with the server). `/players/known` lists
+them, scoped to servers the viewer can see. The Steam ID is the one column a person writes:
+`players.manage` attaches one by SteamID64, profile link or custom name, and it then supplies the
+avatar and profile link a captured `steamid` would, without ever being copied onto the online
+row. No wire change: the group rides `ServerEvent.fields`, which already carries every named
+group, and a seed using it needs yggd 0.134.0.
+
 **`/jobs`** is the fleet-wide list every long-running operation lacked until now (ADR-140's own
 finding, from the top-down review): install, install update, backup, restore, server move and
 agent update are all one `Job` (ADR-021), but each type's status used to be visible only on the
