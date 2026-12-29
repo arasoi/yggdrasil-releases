@@ -13,7 +13,7 @@ purely mechanical — what to run, in what order, on which machine.
 There is no `.deb` or container image, but there is nothing to build either:
 CI produces a Linux binary for both `yggd` and `ygg-agent` on every push to
 each of the project's three branches that changes them
-(`.github/workflows/release.yml` — documentation never triggers a release,
+(`.kajiya/workflows/release.yml` — documentation never triggers a release,
 and only the binaries a push actually affected are rebuilt, so each binary's
 version moves when its own code does, ADR-093/ADR-111), and grabbing one from
 the public release repository's GitHub Releases page is the normal path.
@@ -171,7 +171,7 @@ Only needed if you are changing the code. From a checkout of this
 repository:
 
 ```bash
-git clone https://github.com/arasoi/yggdrasil && cd yggdrasil
+git clone https://kajiya.ghostronin.com/paul/yggdrasil.git && cd yggdrasil
 make build
 ```
 
@@ -901,7 +901,7 @@ quietly go unsigned.
 ### Creating the key (once)
 
 This is done by whoever maintains the source repository's CI. The private key
-only ever exists on your machine and in the Actions secret; never commit it.
+only ever exists on your machine and in the repository secret; never commit it.
 
 1. Generate a keypair from a checkout of the source repository:
 
@@ -913,14 +913,10 @@ only ever exists on your machine and in the Actions secret; never commit it.
    unquoted base64 string). Nothing is written to disk. Keep an offline copy
    of the private key somewhere safe — losing it means rotating to a new one.
 
-2. Store the private key as an Actions secret on the **source** repository
+2. Store the private key as a repository secret on the **source** repository
    (the one whose `release.yml` publishes, not the public release repository),
-   **before** step 3:
-
-   ```bash
-   gh secret set YGG_RELEASE_SIGNING_KEY --repo arasoi/yggdrasil
-   # paste the private key at the prompt
-   ```
+   **before** step 3. It is named `YGG_RELEASE_SIGNING_KEY` and goes in the
+   repository's secrets on Kajiya (`.kajiya/README.md`).
 
    From then on releases are signed, though nothing checks them yet: the
    workflow logs a warning saying so.
@@ -961,8 +957,7 @@ of them.
 
 1. `go run ./hack/releasesign keygen` for the new pair.
 2. Set the secret to *both* private keys, old then new, separated by a
-   newline: `gh secret set YGG_RELEASE_SIGNING_KEY --repo arasoi/yggdrasil`
-   and paste both.
+   newline, in the repository's `YGG_RELEASE_SIGNING_KEY` secret on Kajiya.
 3. Add the new public key to `trustedKeys` alongside the old one, merge, and
    update every control plane.
 4. Once every control plane in use runs a build that trusts the new key,
