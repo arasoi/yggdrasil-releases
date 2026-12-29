@@ -2848,7 +2848,7 @@ seed-visible benefit. `base-java`/`base-dotnet` exist for the *next* JVM- or .NE
 which is the concrete case that prompted building them (ADR-047's own bar for adding to this
 library: build it when something needs it, not speculatively).
 
-`.github/workflows/images.yml` publishes all five to GHCR
+`.kajiya/workflows/images.yml` publishes all five to GHCR
 (`ghcr.io/<owner>/base-linux`, `.../base-steamcmd`, `.../base-steamcmd-proton`, `.../base-java`,
 `.../base-dotnet`) under the same floating per-branch channel tags
 (`develop-latest`/`qa-latest`/`release-latest`) the binary release workflow uses (ADR-038), plus
@@ -2857,8 +2857,8 @@ to `develop`/`qa`/`main` rebuilds only the images it actually touched, plus ever
 of them (ADR-093's amendment); a child pins its parent's same-run sha tag when the parent rebuilt
 in that run, and the parent's channel tag otherwise — with `cancel-in-progress` closing the
 window a floating tag could move in between. `base-linux`, `base-java` and `base-dotnet` are
-published as multi-arch (amd64 + arm64) manifest lists, each architecture built on its own
-native runner; `base-steamcmd` and `base-steamcmd-proton` are amd64-only and always will be —
+published as multi-arch (amd64 + arm64) manifest lists, the arm64 half emulated on
+the amd64 build machine (ADR-268); `base-steamcmd` and `base-steamcmd-proton` are amd64-only and always will be —
 SteamCMD is a 32-bit x86 binary with no arm build, and GE-Proton is x86 Wine (ADR-094).
 
 ## Backups
