@@ -3254,6 +3254,10 @@ Scope is a homelab: a small set of trusted people, not untrusted tenants.
   unauthenticated `/healthz` reports health without the build; it is mounted beside the UI
   rather than inside it, and wrapped in the same headers (`Server.WithSecurityHeaders`) so
   nothing the UI origin serves goes without them.
+- **Read keys** (ADR-270) let a program read one row of a seed tool's SQL list, such as one player's
+  character, at `GET /api/v1/read`. A key is made on a server's or cluster's Access page, stored as a
+  hash, opens nothing else, and reaches no further than the account that made it, checked on every
+  use. Every statement runs in a read-only transaction.
 - **Agent auth** — mTLS with certificates from the control plane's internal CA, separate from
   human auth.
 - **Agent binaries** are signed and verified before replacement — the self-update path fetches
